@@ -48,8 +48,12 @@ export default function Home() {
     else window.scrollTo({ top: el ? el.getBoundingClientRect().top + scrollY - 16 : 0 });
   };
 
-  async function run(e: React.FormEvent) {
+  function run(e: React.FormEvent) {
     e.preventDefault();
+    check(url);
+  }
+
+  async function check(url: string) {
     if (!url.trim() || phase === "loading") return;
     setError("");
     setSteps([]);
@@ -65,6 +69,19 @@ export default function Home() {
       glide(null);
     }
   }
+
+  // Links such as /?url=example.com open with that site already being checked.
+  useEffect(() => {
+    const linked = new URLSearchParams(location.search).get("url")?.trim().slice(0, 300);
+    if (!linked) return;
+    history.replaceState(null, "", location.pathname);
+    const t = setTimeout(() => {
+      setUrl(linked);
+      check(linked);
+    }, 0);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     if (phase === "done") setTimeout(() => glide(resultRef.current), 80);
